@@ -153,49 +153,23 @@ fn main() {
                 stats.2 += 1;
                 stats.3 = stats.3.max(t);
             }
-        }
-
-        if !line1.is_empty() {
-            let (station, temperature) = split_semi(line1);
-            let t = parse_temperature(temperature);
-            let stats = match stats.get_mut(station) {
-                Some(stats) => stats,
-                None => stats
-                    .entry(StrVec::new(station))
-                    .or_insert((i16::MAX, 0, 0, i16::MIN)),
-            };
-            stats.0 = stats.0.min(t);
-            stats.1 += i64::from(t);
-            stats.2 += 1;
-            stats.3 = stats.3.max(t);
-        }
-        if !line2.is_empty() {
-            let (station, temperature) = split_semi(line2);
-            let t = parse_temperature(temperature);
-            let stats = match stats.get_mut(station) {
-                Some(stats) => stats,
-                None => stats
-                    .entry(StrVec::new(station))
-                    .or_insert((i16::MAX, 0, 0, i16::MIN)),
-            };
-            stats.0 = stats.0.min(t);
-            stats.1 += i64::from(t);
-            stats.2 += 1;
-            stats.3 = stats.3.max(t);
-        }
-        if !line3.is_empty() {
-            let (station, temperature) = split_semi(line3);
-            let t = parse_temperature(temperature);
-            let stats = match stats.get_mut(station) {
-                Some(stats) => stats,
-                None => stats
-                    .entry(StrVec::new(station))
-                    .or_insert((i16::MAX, 0, 0, i16::MIN)),
-            };
-            stats.0 = stats.0.min(t);
-            stats.1 += i64::from(t);
-            stats.2 += 1;
-            stats.3 = stats.3.max(t);
+        } else {
+            for line in [line1, line2, line3] {
+                if !line.is_empty() {
+                    let (station, temperature) = split_semi(line);
+                    let t = parse_temperature(temperature);
+                    let stats = match stats.get_mut(station) {
+                        Some(stats) => stats,
+                        None => stats
+                            .entry(StrVec::new(station))
+                            .or_insert((i16::MAX, 0, 0, i16::MIN)),
+                    };
+                    stats.0 = stats.0.min(t);
+                    stats.1 += i64::from(t);
+                    stats.2 += 1;
+                    stats.3 = stats.3.max(t);
+                }
+            }
         }
 
         if line1.is_empty() && line2.is_empty() && line3.is_empty() {
