@@ -123,24 +123,84 @@ fn main() {
         100_000,
         FastHasherBuilder,
     );
-    let mut at = 0;
+    let at2 = map[..map.len() / 3].iter().rposition(|c| *c == b'\n').unwrap() + 1;
+    let map1 = &map[..at2];
+    let at3 = map[..2 * map.len() / 3].iter().rposition(|c| *c == b'\n').unwrap() + 1;
+    let map2 = &map[at2..at3];
+    let map3 = &map[at3..];
+    let (mut at1, mut at2, mut at3) = (0, 0, 0);
     loop {
-        let line = next_line(map, &mut at);
-        if line.is_empty() {
+        let line1 = next_line(map1, &mut at1);
+        let line2 = next_line(map2, &mut at2);
+        let line3 = next_line(map3, &mut at3);
+        if !line1.is_empty() && !line2.is_empty() && !line3.is_empty() {
+            let (station1, temperature1) = split_semi(line1);
+            let t1 = parse_temperature(temperature1);
+            let (station2, temperature2) = split_semi(line2);
+            let t2 = parse_temperature(temperature2);
+            let (station3, temperature3) = split_semi(line3);
+            let t3 = parse_temperature(temperature3);
+
+            for (station, t) in [(station1, t1), (station2, t2), (station3, t3)] {
+                let stats = match stats.get_mut(station) {
+                    Some(stats) => stats,
+                    None => stats
+                        .entry(StrVec::new(station))
+                        .or_insert((i16::MAX, 0, 0, i16::MIN)),
+                };
+                stats.0 = stats.0.min(t);
+                stats.1 += i64::from(t);
+                stats.2 += 1;
+                stats.3 = stats.3.max(t);
+            }
+        }
+
+        if !line1.is_empty() {
+            let (station, temperature) = split_semi(line1);
+            let t = parse_temperature(temperature);
+            let stats = match stats.get_mut(station) {
+                Some(stats) => stats,
+                None => stats
+                    .entry(StrVec::new(station))
+                    .or_insert((i16::MAX, 0, 0, i16::MIN)),
+            };
+            stats.0 = stats.0.min(t);
+            stats.1 += i64::from(t);
+            stats.2 += 1;
+            stats.3 = stats.3.max(t);
+        }
+        if !line2.is_empty() {
+            let (station, temperature) = split_semi(line2);
+            let t = parse_temperature(temperature);
+            let stats = match stats.get_mut(station) {
+                Some(stats) => stats,
+                None => stats
+                    .entry(StrVec::new(station))
+                    .or_insert((i16::MAX, 0, 0, i16::MIN)),
+            };
+            stats.0 = stats.0.min(t);
+            stats.1 += i64::from(t);
+            stats.2 += 1;
+            stats.3 = stats.3.max(t);
+        }
+        if !line3.is_empty() {
+            let (station, temperature) = split_semi(line3);
+            let t = parse_temperature(temperature);
+            let stats = match stats.get_mut(station) {
+                Some(stats) => stats,
+                None => stats
+                    .entry(StrVec::new(station))
+                    .or_insert((i16::MAX, 0, 0, i16::MIN)),
+            };
+            stats.0 = stats.0.min(t);
+            stats.1 += i64::from(t);
+            stats.2 += 1;
+            stats.3 = stats.3.max(t);
+        }
+
+        if line1.is_empty() && line2.is_empty() && line3.is_empty() {
             break;
         }
-        let (station, temperature) = split_semi(line);
-        let t = parse_temperature(temperature);
-        let stats = match stats.get_mut(station) {
-            Some(stats) => stats,
-            None => stats
-                .entry(StrVec::new(station))
-                .or_insert((i16::MAX, 0, 0, i16::MIN)),
-        };
-        stats.0 = stats.0.min(t);
-        stats.1 += i64::from(t);
-        stats.2 += 1;
-        stats.3 = stats.3.max(t);
     }
     print!("{{");
     let stats = BTreeMap::from_iter(
